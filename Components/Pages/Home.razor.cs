@@ -99,19 +99,11 @@ public partial class Home
     {
         get
         {
-            // Apply filtering and sorting to the current recommendations
-            // without modifying the original games collection.
-            IEnumerable<Game> result = games;
-
-            if (!string.IsNullOrWhiteSpace(searchText))
-            {
-                // Case-insensitive search allows partial game title matches.
-                result = result.Where(game =>
-                    game.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
-            }
-
-            // The featured game is excluded to avoid showing it twice.
-            result = result.Where(game => game.AppId != featuredGame?.AppId);
+            // Empty search shows recommendations; typed text searches every game.
+            bool isSearching = !string.IsNullOrWhiteSpace(searchText);
+            IEnumerable<Game> result = isSearching
+                ? Recommender.SearchGames(searchText.Trim())
+                : games.Where(game => game.AppId != featuredGame?.AppId);
 
             // Keep sorting separate from filtering so users can change
             // the display order without changing which games are available.
@@ -122,7 +114,8 @@ public partial class Home
                 _ => result.OrderByDescending(game => game.Positive + game.Negative)
             };
 
-            return result.ToList();
+            // Keep the page responsive even when a short query matches many games.
+            return result.Take(50).ToList();
         }
     }
 

@@ -270,10 +270,10 @@
                             </span>
                         </div>
                         <h2 class="text-2xl font-semibold tracking-tight text-white">
-                            Maybe You'll Like
+                            @(string.IsNullOrWhiteSpace(searchText) ? "Maybe You'll Like" : "Search results")
                         </h2>
                         <p class="mt-1 text-sm text-[#9397a2]">
-                            Discover popular games on Steam
+                            @(string.IsNullOrWhiteSpace(searchText) ? "Discover popular games on Steam" : "Searching all games; showing up to 50 results")
                         </p>
                     </div>
 
