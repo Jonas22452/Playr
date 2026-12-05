@@ -16,6 +16,8 @@ public class BookmarkService
 
     public bool IsBookmarked(int appId) => _bookmarkedAppIds.Contains(appId);
 
+    public IReadOnlyCollection<int> GetBookmarkedAppIds() => _bookmarkedAppIds.ToArray();
+
     public async Task LoadAsync()
     {
         // Call this only after the component's first interactive render.

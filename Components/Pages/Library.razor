@@ -1,35 +1,102 @@
 ﻿@page "/library"
+@rendermode InteractiveServer
+
+@using Playr.Models
+@using Playr.Repositories
+@using Playr.Services
+@inject GameRepository GameRepository
+@inject BookmarkService Bookmarks
 
 <PageTitle>Playr - Library</PageTitle>
 
-<div class="flex min-h-screen flex-col items-center justify-center bg-[#171719] px-6 text-center text-white">
+<div class="min-h-screen bg-[#171719] px-5 py-8 text-[#eeeeef] sm:px-8 lg:px-10">
+    <main class="mx-auto max-w-[1500px]">
+        <div class="mb-10 flex flex-wrap items-center justify-between gap-5">
+            <a href="/" class="flex items-center gap-3 !text-white !no-underline">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e9ebef] text-xl font-extrabold text-[#20232b]">P</span>
+                <span class="text-2xl font-extrabold tracking-tight">playr<span class="text-[#829bc3]">.</span></span>
+            </a>
+            <a href="/" class="rounded-xl bg-[#343944] px-5 py-3 text-sm font-semibold !text-white !no-underline transition hover:bg-[#414754]">Back to Home</a>
+        </div>
 
-    <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-[#292d37] text-[#9db8df]">
-        <svg class="h-10 w-10"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.5"
-             stroke-linecap="round"
-             stroke-linejoin="round">
-            <rect x="3" y="4" width="5" height="16" rx="1" />
-            <rect x="10" y="4" width="5" height="16" rx="1" />
-            <path d="m17 6 4 13" />
-        </svg>
-    </div>
+        <div class="mb-8">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#8da7cd]">Your collection</p>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight text-white">Your Library</h1>
+            @if (bookmarksLoaded)
+            {
+                <p class="mt-2 text-sm text-[#9da4b1]">@savedGames.Count saved @(savedGames.Count == 1 ? "game" : "games")</p>
+            }
+        </div>
 
-    <h1 class="text-4xl font-bold tracking-tight">
-        Your Library
-    </h1>
+        @if (!bookmarksLoaded)
+        {
+            <p class="rounded-2xl bg-[#282b33] p-10 text-center text-[#a5a8b2]">Loading your library...</p>
+        }
+        else if (savedGames.Count == 0)
+        {
+            <div class="rounded-2xl bg-[#282b33] p-12 text-center">
+                <h2 class="text-xl font-semibold text-white">No saved games yet</h2>
+                <p class="mt-3 text-sm text-[#a5a8b2]">Open a game on Home and select the star to save it here.</p>
+                <a href="/" class="mt-6 inline-flex rounded-xl bg-[#7e9bc5] px-5 py-3 text-sm font-semibold !text-white !no-underline hover:bg-[#91b2e5]">Explore games</a>
+            </div>
+        }
+        else
+        {
+            <section aria-label="Saved games">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach (var game in savedGames)
+                    {
+                        <div @key="game.AppId" class="group relative min-w-0 overflow-hidden rounded-2xl bg-[#282b33] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(0,0,0,0.4)]">
+                            <button type="button" @onclick="() => OpenGame(game)"
+                                    aria-label="@($"View details for {game.Name}")"
+                                    class="w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7e9bc5]">
+                                <div class="relative aspect-[1.45] overflow-hidden">
+                                    <img src="@game.HeaderImage" alt="@game.Name" loading="lazy"
+                                         class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#171719]/95 via-transparent to-transparent"></div>
+                                    <div class="absolute right-4 bottom-4 left-4">
+                                        <h2 class="truncate text-xl font-bold text-white">@game.Name</h2>
+                                        <p class="mt-2 truncate text-xs text-[#e1e2e6]">@GetGenres(game)</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-3 px-4 py-4 text-sm">
+                                    <span class="font-semibold text-[#a5e8b9]">@GetRating(game)% positive</span>
+                                    <span class="text-white">@GetPrice(game)</span>
+                                </div>
+                            </button>
+                            <button type="button" @onclick="() => RemoveGameAsync(game.AppId)"
+                                    aria-label="@($"Remove {game.Name} from library")" title="Remove from library"
+                                    class="absolute top-4 right-4 z-10 rounded-full bg-black/80 px-3 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-[#414754] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7e9bc5]">Remove</button>
+                        </div>
+                    }
+                </div>
+            </section>
 
-    <p class="mt-4 max-w-md text-sm leading-7 text-[#9da4b1]">
-        Your saved games and personal collections will appear here.
-        This feature is coming soon.
-    </p>
-
-    <a href="/"
-       class="mt-8 rounded-xl bg-[#7e9bc5] px-6 py-3 text-sm font-semibold !text-white !no-underline transition hover:bg-[#91b2e5]">
-        Back to Home
-    </a>
-
+            <section class="mt-12 rounded-2xl bg-[#292c34] p-6 sm:p-8" aria-labelledby="preferences-heading">
+                <h2 id="preferences-heading" class="text-xl font-semibold text-white">Your preferences</h2>
+                <p class="mt-2 text-sm text-[#9da4b1]">Most common genres in your saved games</p>
+                @if (topGenres.Count == 0)
+                {
+                    <p class="mt-5 text-sm text-[#a5a8b2]">No genre information is available for these games.</p>
+                }
+                else
+                {
+                    <ul class="mt-5 flex flex-wrap gap-3">
+                        @foreach (var genre in topGenres)
+                        {
+                            <li class="rounded-xl bg-[#414754] px-4 py-3 text-sm text-white">
+                                <span class="font-semibold">@genre.Name</span>: @genre.Count @(genre.Count == 1 ? "game" : "games")
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+    </main>
 </div>
+
+@if (selectedGame is not null)
+{
+    <GameDetailModal @key="selectedGame.AppId" Game="selectedGame" BookmarksLoaded="bookmarksLoaded"
+                     OnClose="CloseGame" OnBookmarkChanged="RefreshLibrary" />
+}

@@ -16,7 +16,6 @@ public partial class Home
     private string searchText = string.Empty;
     private string sortBy = "popular";
     private bool homeMenuOpen = true;
-    private bool showExtraDetails;
     private bool bookmarksLoaded;
     private int featuredIndex;
     private CancellationTokenSource? carouselCancellation;
@@ -128,24 +127,12 @@ public partial class Home
     private void OpenGame(Game game)
     {
         selectedGame = game;
-        showExtraDetails = false;
     }
 
     private void CloseGame()
     {
         selectedGame = null;
-        showExtraDetails = false;
     }
-
-    private async Task ToggleBookmarkAsync()
-    {
-        if (bookmarksLoaded && selectedGame is not null)
-        {
-            await Bookmarks.ToggleAsync(selectedGame.AppId);
-        }
-    }
-
-    private void ToggleExtraDetails() => showExtraDetails = !showExtraDetails;
 
     private static int GetRating(Game game)
     {
@@ -170,16 +157,6 @@ public partial class Home
         }
 
         return reviews.ToString();
-    }
-
-    private static string GetPrice(Game game)
-    {
-        if (!game.Price.HasValue)
-        {
-            return "Unknown";
-        }
-
-        return game.Price.Value == 0 ? "Free" : $"${game.Price.Value:0.00}";
     }
 
     private static IEnumerable<string> SplitValues(string? values)
