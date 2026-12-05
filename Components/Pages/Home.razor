@@ -146,7 +146,7 @@
                 <div class="relative">
                     <section id="discover"
                              aria-label="Featured games"
-                             class="min-w-0 overflow-hidden rounded-3xl bg-[#2a2d35] shadow-[0_20px_65px_rgba(0,0,0,0.22)] lg:h-[600px]">
+                             class="group relative min-w-0 overflow-hidden rounded-3xl bg-[#2a2d35] shadow-[0_20px_65px_rgba(0,0,0,0.22)] lg:h-[600px]">
 
                         <div class="grid h-full lg:grid-cols-[minmax(0,1.9fr)_minmax(280px,1fr)]">
 
@@ -230,18 +230,21 @@
 
                                     </div>
 
-                                    <button type="button"
-                                            @onclick="() => OpenGame(featuredGame)"
-                                            class="flex w-full items-center justify-center gap-3 rounded-xl bg-[#7e9bc5] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#91b2e5]">
+                                    <span class="flex w-full items-center justify-center rounded-xl bg-[#7e9bc5] px-6 py-3.5 text-sm font-semibold text-white transition group-hover:bg-[#91b2e5]">
                                         Explore Game
-                                        <span>↗</span>
-                                    </button>
+                                    </span>
 
                                 </div>
 
                             </div>
 
                         </div>
+
+                        <button type="button"
+                                @onclick="() => OpenGame(featuredGame)"
+                                aria-label="@($"Explore {featuredGame.Name}")"
+                                class="absolute inset-0 z-10 w-full cursor-pointer rounded-3xl border-0 bg-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7e9bc5]">
+                        </button>
 
                     </section>
 
