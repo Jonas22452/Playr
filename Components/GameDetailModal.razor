@@ -14,7 +14,7 @@
                     title="@(Bookmarks.IsBookmarked(Game.AppId) ? "Remove from library" : "Add to library")"
                     aria-label="@(Bookmarks.IsBookmarked(Game.AppId) ? $"Remove {Game.Name} from library" : $"Add {Game.Name} to library")"
                     aria-pressed="@Bookmarks.IsBookmarked(Game.AppId)"
-                    class="absolute top-5 right-20 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/80 shadow-lg transition hover:bg-[#414754] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7e9bc5] disabled:cursor-wait disabled:opacity-50 @(Bookmarks.IsBookmarked(Game.AppId) ? "text-yellow-400" : "text-white")">
+                    class="absolute top-5 right-[4.75rem] z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/80 shadow-lg transition hover:bg-[#414754] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7e9bc5] disabled:cursor-wait disabled:opacity-50 @(Bookmarks.IsBookmarked(Game.AppId) ? "text-yellow-400" : "text-white")">
                 <svg class="h-5 w-5" viewBox="0 0 24 24"
                      fill="@(Bookmarks.IsBookmarked(Game.AppId) ? "currentColor" : "none")"
                      stroke="currentColor" stroke-width="1.8"
