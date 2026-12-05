@@ -16,6 +16,7 @@ namespace Playr
 
             builder.Services.AddSingleton<GameRepository>();
             builder.Services.AddSingleton<BasicRecommender>();
+            builder.Services.AddScoped<BookmarkService>();
 
             var app = builder.Build();
 

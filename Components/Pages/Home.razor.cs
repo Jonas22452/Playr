@@ -17,6 +17,7 @@ public partial class Home
     private string sortBy = "popular";
     private bool homeMenuOpen = true;
     private bool showExtraDetails;
+    private bool bookmarksLoaded;
     private int featuredIndex;
     private CancellationTokenSource? carouselCancellation;
 
@@ -35,7 +36,7 @@ public partial class Home
         featuredGame = games[featuredIndex];
     }
 
-    protected override Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // Start the carousel only once, after the initial interactive render.
         // A cancellation token allows us to stop the timer when leaving the page.
@@ -45,7 +46,12 @@ public partial class Home
             _ = RunCarouselAsync(carouselCancellation.Token);
         }
 
-        return Task.CompletedTask;
+        if (firstRender)
+        {
+            await Bookmarks.LoadAsync();
+            bookmarksLoaded = true;
+            StateHasChanged();
+        }
     }
 
     private async Task RunCarouselAsync(CancellationToken cancellationToken)
@@ -129,6 +135,14 @@ public partial class Home
     {
         selectedGame = null;
         showExtraDetails = false;
+    }
+
+    private async Task ToggleBookmarkAsync()
+    {
+        if (bookmarksLoaded && selectedGame is not null)
+        {
+            await Bookmarks.ToggleAsync(selectedGame.AppId);
+        }
     }
 
     private void ToggleExtraDetails() => showExtraDetails = !showExtraDetails;

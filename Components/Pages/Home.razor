@@ -5,6 +5,7 @@
 @using Playr.Models
 @using Playr.Services
 @inject BasicRecommender Recommender
+@inject BookmarkService Bookmarks
 
 <PageTitle>Playr - Discover</PageTitle>
 
@@ -359,6 +360,21 @@
 
         <div class="relative w-full max-w-3xl overflow-hidden rounded-3xl bg-[#292c34] shadow-2xl"
              @onclick:stopPropagation="true">
+
+            <button type="button"
+                    @onclick="ToggleBookmarkAsync"
+                    disabled="@(!bookmarksLoaded)"
+                    title="@(Bookmarks.IsBookmarked(selectedGame.AppId) ? "Remove from library" : "Add to library")"
+                    aria-label="@(Bookmarks.IsBookmarked(selectedGame.AppId) ? $"Remove {selectedGame.Name} from library" : $"Add {selectedGame.Name} to library")"
+                    aria-pressed="@Bookmarks.IsBookmarked(selectedGame.AppId)"
+                    class="absolute top-5 right-20 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/80 shadow-lg transition hover:bg-[#414754] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7e9bc5] disabled:cursor-wait disabled:opacity-50 @(Bookmarks.IsBookmarked(selectedGame.AppId) ? "text-yellow-400" : "text-white")">
+                <svg class="h-5 w-5" viewBox="0 0 24 24"
+                     fill="@(Bookmarks.IsBookmarked(selectedGame.AppId) ? "currentColor" : "none")"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z" />
+                </svg>
+            </button>
 
             <button type="button"
                     @onclick="CloseGame"
