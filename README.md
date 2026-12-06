@@ -54,7 +54,9 @@ In `Home.razor` staan korte herkenningspunten direct boven de scrolnavigatie, zi
 
 ## Persoonlijke aanbevelingen (Batch 3)
 
-`PersonalizedRecommender.GetRecommendations(count)` leest bij elke aanroep de huidige Library. Het resultaat bevat `IsPersonalized` en per spel een `Similarity` (cosine similarity, geen kans dat iemand het spel leuk vindt) plus `MatchingFeatures`, zoals `genre:action` of `category:single-player`. Bij een lege Library of zonder bruikbare kenmerken is `IsPersonalized` false en komen de resultaten van `BasicRecommender`; de similarity is dan `null`. De bestaande `/api/recommendations` en Home-pagina blijven voorlopig bij de baseline.
+`PersonalizedRecommender.GetRecommendations(count)` leest bij elke aanroep de huidige Library. Het resultaat bevat `IsPersonalized` en per spel een `Similarity` (cosine similarity, geen kans dat iemand het spel leuk vindt) plus `MatchingFeatures`, zoals `genre:action` of `category:single-player`. Bij een lege Library of zonder bruikbare kenmerken is `IsPersonalized` false en komen de resultaten van `BasicRecommender`; de similarity is dan `null`. De bestaande `/api/recommendations` blijft bij de baseline.
+
+Op Home staat nu standaard de modus **Recommended For You** met ongeveer tien spellen. Bij een bruikbaar Library-profiel toont elke kaart de matchscore en een korte uitleg uit de daadwerkelijk gedeelde genres en categorieën. Bij een lege Library verschijnen baseline-spellen met een link naar Library. De sorteerkeuzes **Most Popular** en **Highest Rated** blijven beschikbaar. Een bookmarkwijziging via het detailvenster ververst de aanbevelingen zonder paginavernieuwing; de uitgelichte carousel blijft de bestaande populaire spellen gebruiken.
 
 De gamekenmerken worden één keer uit de geladen dataset gehaald. Gebruikersprofielen en rankings worden per aanroep berekend en niet globaal opgeslagen. De gerichte tests draaien met `dotnet run --project Tests/Playr.Tests.csproj` vanuit de projectmap.
 

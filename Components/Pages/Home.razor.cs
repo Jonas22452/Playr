@@ -9,12 +9,14 @@ public partial class Home
     private const int CarouselIntervalSeconds = 7;
 
     private List<Game> games = new();
+    private RecommendationResult? recommendations;
+    private Dictionary<int, Recommendation> recommendationsByAppId = new();
     private Game? selectedGame;
     private Game? featuredGame;
     private Game? previousFeaturedGame;
 
     private string searchText = string.Empty;
-    private string sortBy = "popular";
+    private string sortBy = "recommended";
     private bool homeMenuOpen = true;
     private bool bookmarksLoaded;
     private int featuredIndex;
@@ -49,8 +51,16 @@ public partial class Home
         {
             await Bookmarks.LoadAsync();
             bookmarksLoaded = true;
-            StateHasChanged();
+            RefreshRecommendations();
         }
+    }
+
+    private void RefreshRecommendations()
+    {
+        recommendations = Personalized.GetRecommendations(10);
+        recommendationsByAppId = recommendations.Games
+            .ToDictionary(recommendation => recommendation.Game.AppId);
+        StateHasChanged();
     }
 
     private async Task RunCarouselAsync(CancellationToken cancellationToken)
@@ -100,12 +110,31 @@ public partial class Home
         StateHasChanged();
     }
 
+    private bool IsShowingRecommendations =>
+        sortBy == "recommended" && string.IsNullOrWhiteSpace(searchText);
+
+    private bool IsShowingPersonalized =>
+        IsShowingRecommendations && recommendations?.IsPersonalized == true;
+
     private List<Game> filteredGames
     {
         get
         {
             // Empty search shows recommendations; typed text searches every game.
             bool isSearching = !string.IsNullOrWhiteSpace(searchText);
+            if (!isSearching && IsShowingRecommendations)
+            {
+                if (!bookmarksLoaded || recommendations is null)
+                {
+                    return new List<Game>();
+                }
+
+                return recommendations.Games
+                    .Where(recommendation => !recommendations.IsPersonalized || recommendation.Similarity > 0)
+                    .Select(recommendation => recommendation.Game)
+                    .ToList();
+            }
+
             IEnumerable<Game> result = isSearching
                 ? Recommender.SearchGames(searchText.Trim())
                 : games.Where(game => game.AppId != featuredGame?.AppId);
@@ -116,12 +145,34 @@ public partial class Home
             {
                 "rated" => result.OrderByDescending(GetRating),
                 "name" => result.OrderBy(game => game.Name),
+                "recommended" => result.OrderByDescending(game => game.Positive + game.Negative),
                 _ => result.OrderByDescending(game => game.Positive + game.Negative)
             };
 
             // Keep the page responsive even when a short query matches many games.
             return result.Take(50).ToList();
         }
+    }
+
+    private Recommendation? GetRecommendation(Game game) =>
+        recommendationsByAppId.GetValueOrDefault(game.AppId);
+
+    private static string GetMatchExplanation(Recommendation recommendation)
+    {
+        var features = recommendation.MatchingFeatures
+            .Take(3)
+            .Select(feature => feature[(feature.IndexOf(':') + 1)..])
+            .Select(feature => feature.Equals("rpg", StringComparison.OrdinalIgnoreCase)
+                ? "RPG"
+                : System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(feature))
+            .ToArray();
+
+        return features.Length switch
+        {
+            1 => $"Matches your interest in {features[0]}.",
+            2 => $"Matches your interest in {features[0]} and {features[1]}.",
+            _ => $"Matches your interest in {string.Join(", ", features[..^1])}, and {features[^1]}."
+        };
     }
 
     private void OpenGame(Game game)
