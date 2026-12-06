@@ -16,7 +16,10 @@ namespace Playr
 
             builder.Services.AddSingleton<GameRepository>();
             builder.Services.AddSingleton<BasicRecommender>();
+            builder.Services.AddSingleton(provider =>
+                new GameFeatureIndex(provider.GetRequiredService<GameRepository>().GetAll()));
             builder.Services.AddScoped<BookmarkService>();
+            builder.Services.AddScoped<PersonalizedRecommender>();
 
             var app = builder.Build();
 

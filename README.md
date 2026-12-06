@@ -46,10 +46,17 @@ docker compose down
 | Start en HTTP-routes | `Program.cs` | Registreert de onderdelen en biedt de pagina's en `/api/recommendations` aan. |
 | Data-inleeslaag | `Repositories/GameRepository.cs`, `Data/GameMap.cs`, `Models/Game.cs` | Leest bij voorkeur `Data/games.csv`, anders de sample, en zet CSV-kolommen om naar `Game`-objecten. |
 | Aanbevelingen | `Services/BasicRecommender.cs` | Sorteert op het aantal reviews en geeft de 50 populairste spellen terug. |
+| Persoonlijke aanbevelingen | `Services/PersonalizedRecommender.cs`, `Services/GameFeatureIndex.cs` | Maakt een gemiddeld profiel van de gebookmarkte genres en categorieën en rangschikt andere spellen met cosine similarity. |
 | Pagina's | `Components/Pages/Home.razor`, `Home.razor.cs`, `Library.razor` | Toont de spellen en beheert zoek-, sorteer-, carousel- en detailstatus. |
 | Vormgeving | `Styles/input.css`, `wwwroot/js/playr-scroll.js` | Bouwt Tailwind CSS en bedient de scrolnavigatie. |
 
 In `Home.razor` staan korte herkenningspunten direct boven de scrolnavigatie, zijbalk, zoekbalk, uitgelichte game, spellenkaarten en het detailvenster. De bijbehorende interactie staat in `Home.razor.cs`.
+
+## Persoonlijke aanbevelingen (Batch 3)
+
+`PersonalizedRecommender.GetRecommendations(count)` leest bij elke aanroep de huidige Library. Het resultaat bevat `IsPersonalized` en per spel een `Similarity` (cosine similarity, geen kans dat iemand het spel leuk vindt) plus `MatchingFeatures`, zoals `genre:action` of `category:single-player`. Bij een lege Library of zonder bruikbare kenmerken is `IsPersonalized` false en komen de resultaten van `BasicRecommender`; de similarity is dan `null`. De bestaande `/api/recommendations` en Home-pagina blijven voorlopig bij de baseline.
+
+De gamekenmerken worden één keer uit de geladen dataset gehaald. Gebruikersprofielen en rankings worden per aanroep berekend en niet globaal opgeslagen. De gerichte tests draaien met `dotnet run --project Tests/Playr.Tests.csproj` vanuit de projectmap.
 
 ## Lokaal ontwikkelen zonder Docker
 
