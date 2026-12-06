@@ -10,7 +10,6 @@
     --color-slate-100: oklch(96.8% 0.007 247.896);
     --color-slate-200: oklch(92.9% 0.013 255.508);
     --color-slate-300: oklch(86.9% 0.022 252.894);
-    --color-slate-400: oklch(70.4% 0.04 256.788);
     --color-black: #000;
     --color-white: #fff;
     --spacing: 0.25rem;
@@ -594,6 +593,9 @@
   .mb-auto {
     margin-bottom: auto;
   }
+  .ml-1 {
+    margin-left: var(--spacing);
+  }
   .ml-5 {
     margin-left: calc(var(--spacing) * 5);
   }
@@ -723,11 +725,11 @@
   .w-25 {
     width: calc(var(--spacing) * 25);
   }
-  .w-48 {
-    width: calc(var(--spacing) * 48);
-  }
   .w-50 {
     width: calc(var(--spacing) * 50);
+  }
+  .w-56 {
+    width: calc(var(--spacing) * 56);
   }
   .w-75 {
     width: calc(var(--spacing) * 75);
@@ -998,6 +1000,9 @@
   .bg-\[\#2a2d35\] {
     background-color: #2a2d35;
   }
+  .bg-\[\#3a4659\] {
+    background-color: #3a4659;
+  }
   .bg-\[\#3b5b4a\] {
     background-color: #3b5b4a;
   }
@@ -1251,9 +1256,6 @@
   .pt-6 {
     padding-top: calc(var(--spacing) * 6);
   }
-  .pr-10 {
-    padding-right: calc(var(--spacing) * 10);
-  }
   .pb-0 {
     padding-bottom: 0px;
   }
@@ -1338,6 +1340,10 @@
   .text-\[11px\] {
     font-size: 11px;
   }
+  .leading-5 {
+    --tw-leading: calc(var(--spacing) * 5);
+    line-height: calc(var(--spacing) * 5);
+  }
   .leading-tight {
     --tw-leading: var(--leading-tight);
     line-height: var(--leading-tight);
@@ -1381,6 +1387,9 @@
   }
   .\!text-\[\#a0a7b4\] {
     color: #a0a7b4 !important;
+  }
+  .\!text-\[\#a9c5eb\] {
+    color: #a9c5eb !important;
   }
   .\!text-\[\#aeb8ca\] {
     color: #aeb8ca !important;
@@ -1439,6 +1448,15 @@
   .text-\[\#b4efc7\] {
     color: #b4efc7;
   }
+  .text-\[\#c5cad4\] {
+    color: #c5cad4;
+  }
+  .text-\[\#c5ccd7\] {
+    color: #c5ccd7;
+  }
+  .text-\[\#d9e8ff\] {
+    color: #d9e8ff;
+  }
   .text-\[\#dce1e9\] {
     color: #dce1e9;
   }
@@ -1459,9 +1477,6 @@
   }
   .text-slate-300 {
     color: var(--color-slate-300);
-  }
-  .text-slate-400 {
-    color: var(--color-slate-400);
   }
   .text-white {
     color: var(--color-white);
