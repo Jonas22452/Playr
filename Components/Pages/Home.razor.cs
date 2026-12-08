@@ -160,8 +160,11 @@ public partial class Home
     private static string GetMatchExplanation(Recommendation recommendation)
     {
         var features = recommendation.MatchingFeatures
-            .Take(3)
+            // Meaningful tags and genres explain the match before technical categories.
+            .OrderBy(feature => feature.StartsWith("category:", StringComparison.Ordinal) ? 1 : 0)
             .Select(feature => feature[(feature.IndexOf(':') + 1)..])
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(3)
             .Select(feature => feature.Equals("rpg", StringComparison.OrdinalIgnoreCase)
                 ? "RPG"
                 : System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(feature))
@@ -169,6 +172,7 @@ public partial class Home
 
         return features.Length switch
         {
+            0 => "Matches your saved games' genres or tags.",
             1 => $"Matches your interest in {features[0]}.",
             2 => $"Matches your interest in {features[0]} and {features[1]}.",
             _ => $"Matches your interest in {string.Join(", ", features[..^1])}, and {features[^1]}."
