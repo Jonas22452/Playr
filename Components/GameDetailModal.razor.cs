@@ -12,6 +12,7 @@ public partial class GameDetailModal
     [Parameter] public EventCallback OnBookmarkChanged { get; set; }
 
     private bool showExtraDetails;
+    private bool bookmarkSaving;
 
     private Task CloseAsync() => OnClose.InvokeAsync();
 
@@ -19,13 +20,26 @@ public partial class GameDetailModal
 
     private async Task ToggleBookmarkAsync()
     {
-        if (!BookmarksLoaded)
+        if (!BookmarksLoaded || bookmarkSaving)
         {
             return;
         }
 
-        await Bookmarks.ToggleAsync(Game.AppId);
-        await OnBookmarkChanged.InvokeAsync();
+        bookmarkSaving = true;
+        try
+        {
+            // ToggleAsync updates the in-memory bookmark before its browser storage call.
+            // Render the star immediately, then finish persistence and ranking.
+            var save = Bookmarks.ToggleAsync(Game.AppId);
+            StateHasChanged();
+            await Task.Yield();
+            await save;
+            await OnBookmarkChanged.InvokeAsync();
+        }
+        finally
+        {
+            bookmarkSaving = false;
+        }
     }
 
     private static int GetRating(Game game)

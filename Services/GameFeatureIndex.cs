@@ -112,16 +112,20 @@ public sealed class GameFeatureIndex
 
         // The user profile is the mean of bookmarked weighted game vectors.
         // Missing metadata contributes zero coordinates but still counts as a bookmark.
-        var profile = new Dictionary<int, double>();
+        // Feature IDs form one fixed coordinate space; an array avoids a dictionary lookup
+        // for every feature of every candidate during a recommendation request.
+        var profile = new double[_featureNames.Count];
+        var hasFeatures = false;
         foreach (var game in savedGames)
         {
             foreach (var feature in game!.Features)
             {
-                profile[feature.Id] = profile.GetValueOrDefault(feature.Id) + feature.Value;
+                profile[feature.Id] += feature.Value;
+                hasFeatures = true;
             }
         }
 
-        if (profile.Count == 0)
+        if (!hasFeatures)
         {
             var fallback = getBaselineGames()
                 .Where(game => !savedIds.Contains(game.AppId))
@@ -132,20 +136,42 @@ public sealed class GameFeatureIndex
             return new RecommendationResult(false, fallback);
         }
 
-        foreach (var id in profile.Keys.ToArray())
+        var squaredNorm = 0.0;
+        for (var id = 0; id < profile.Length; id++)
         {
             profile[id] /= savedGames.Length;
+            squaredNorm += profile[id] * profile[id];
         }
 
         // A vector norm is the square root of the sum of squared coordinates.
-        var profileNorm = Math.Sqrt(profile.Values.Sum(value => value * value));
-        var ranked = _games
-            .Where(game => !savedIds.Contains(game.Game.AppId))
-            .Select(game => new ScoredGame(game, Score(game, profile, profileNorm)))
+        var profileNorm = Math.Sqrt(squaredNorm);
+        // Keep only the best N while scanning; sorting the whole Steam dataset is unnecessary.
+        var top = new PriorityQueue<ScoredGame, (double Score, long Reviews, long NegativeAppId)>();
+        foreach (var game in _games)
+        {
+            if (savedIds.Contains(game.Game.AppId) || count == 0)
+            {
+                continue;
+            }
+
+            var score = Score(game, profile, profileNorm);
+            var priority = (score, (long)game.Game.Positive + game.Game.Negative, -(long)game.Game.AppId);
+            if (top.Count < count)
+            {
+                top.Enqueue(new ScoredGame(game, score), priority);
+            }
+            else if (top.TryPeek(out _, out var worst) && priority.CompareTo(worst) > 0)
+            {
+                top.Dequeue();
+                top.Enqueue(new ScoredGame(game, score), priority);
+            }
+        }
+
+        var ranked = top.UnorderedItems
+            .Select(item => item.Element)
             .OrderByDescending(result => result.Similarity)
             .ThenByDescending(result => (long)result.Indexed.Game.Positive + result.Indexed.Game.Negative)
             .ThenBy(result => result.Indexed.Game.AppId)
-            .Take(count)
             .Select(result => new Recommendation(result.Indexed.Game, result.Similarity,
                 GetMatches(result.Indexed, profile)))
             .ToArray();
@@ -153,7 +179,7 @@ public sealed class GameFeatureIndex
         return new RecommendationResult(true, ranked);
     }
 
-    private static double Score(IndexedGame game, IReadOnlyDictionary<int, double> profile,
+    private static double Score(IndexedGame game, double[] profile,
         double profileNorm)
     {
         if (profileNorm == 0 || game.Norm == 0)
@@ -162,14 +188,18 @@ public sealed class GameFeatureIndex
         }
 
         // Dot product sums matching coordinate products; cosine divides by both norms.
-        var dot = game.Features.Sum(feature => feature.Value * profile.GetValueOrDefault(feature.Id));
+        var dot = 0.0;
+        foreach (var feature in game.Features)
+        {
+            dot += feature.Value * profile[feature.Id];
+        }
         return Math.Clamp(dot / (profileNorm * game.Norm), 0, 1);
     }
 
-    private string[] GetMatches(IndexedGame game, IReadOnlyDictionary<int, double> profile) =>
+    private string[] GetMatches(IndexedGame game, double[] profile) =>
         game.Features
             .Select(feature => (feature.Id,
-                Contribution: feature.Value * profile.GetValueOrDefault(feature.Id)))
+                Contribution: feature.Value * profile[feature.Id]))
             .Where(match => match.Contribution > 0)
             .OrderByDescending(match => match.Contribution)
             .ThenBy(match => _featureNames[match.Id], StringComparer.Ordinal)

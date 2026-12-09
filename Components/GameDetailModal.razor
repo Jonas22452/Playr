@@ -10,7 +10,7 @@
 
             <button type="button"
                     @onclick="ToggleBookmarkAsync"
-                    disabled="@(!BookmarksLoaded)"
+                    disabled="@(!BookmarksLoaded || bookmarkSaving)"
                     title="@(Bookmarks.IsBookmarked(Game.AppId) ? "Remove from library" : "Add to library")"
                     aria-label="@(Bookmarks.IsBookmarked(Game.AppId) ? $"Remove {Game.Name} from library" : $"Add {Game.Name} to library")"
                     aria-pressed="@Bookmarks.IsBookmarked(Game.AppId)"

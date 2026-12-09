@@ -95,6 +95,9 @@ Check("tag explanations use actual strongest overlaps",
 Check("tag normalization and deduplication", GameFeatureIndex.ExtractFeatures(
     Game(108, "RPG", tags: " Open World,open world, , Story Rich, null "))
     .Order().SequenceEqual(new[] { "genre:rpg", "tag:open world", "tag:story rich" }));
+Check("top N preserves ranking", weightedIndex.Recommend(new[] { 100 }, () => weightedGames, 3)
+    .Games.Select(result => result.Game.AppId)
+    .SequenceEqual(fromRpg.Games.Take(3).Select(result => result.Game.AppId)));
 var technicalOnly = new[]
 {
     Game(200, "", "Steam Cloud,Steam Achievements"),
